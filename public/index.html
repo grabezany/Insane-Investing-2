@@ -1,176 +1,75 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Insane Investing</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #fff;
-      color: #222;
-      padding: 40px;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    /* Dark mode */
-    body.dark {
-      background: #121212;
-      color: #eee;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 24px;
-      border-bottom: 1px solid #eee;
-    }
-
-    body.dark .tabs {
-      border-bottom-color: #333;
-    }
-
-    .tab {
-      background: none;
-      border: none;
-      padding: 12px 0;
-      font-size: 14px;
-      color: #999;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-    }
-
-    .tab.active {
-      color: #222;
-      border-bottom-color: #222;
-    }
-
-    body.dark .tab.active {
-      color: #fff;
-      border-bottom-color: #fff;
-    }
-
-    .tab-content {
-      display: none;
-      padding: 24px 0;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    /* Settings */
-    .setting {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      max-width: 400px;
-      padding: 12px 0;
-    }
-
-    /* Toggle switch */
-    .toggle {
-      position: relative;
-      width: 42px;
-      height: 24px;
-      appearance: none;
-      background: #ccc;
-      border-radius: 20px;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .toggle:checked {
-      background: #555;
-    }
-
-    .toggle::before {
-      content: "";
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      background: white;
-      border-radius: 50%;
-      top: 3px;
-      left: 3px;
-      transition: transform 0.2s;
-    }
-
-    .toggle:checked::before {
-      transform: translateX(18px);
-    }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insane Investing</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#fff;color:#222;max-width:900px;margin:auto;padding:clamp(16px,5vw,40px);--line:#ddd;--up:#087f3e;--down:#c62828}
+body.dark{background:#121212;color:#eee;--line:#333;--up:#3ddc84;--down:#ff6b6b}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:12px 0;color:#999;cursor:pointer}
+.tab.active{color:inherit;border-bottom-color:currentColor}
+.tab-content{display:none;padding:16px 0;font-size:14px;line-height:1.6}.tab-content.active{display:block}
+input,select,button.btn{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:8px}
+select option{color:#222}button{font:inherit;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stock{border-bottom:1px solid var(--line);padding:12px 0}
+.stock svg{width:120px;height:32px;margin-left:auto}
+.up{color:var(--up)}.down{color:var(--down)}
+.form{display:grid;gap:8px;max-width:400px}
+.setting{display:flex;justify-content:space-between;max-width:400px;padding:12px 0}
+.toggle{position:relative;width:42px;height:24px;appearance:none;background:#ccc;border-radius:20px;cursor:pointer}
+.toggle:checked{background:#555}
+.toggle::before{content:"";position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s}
+.toggle:checked::before{transform:translateX(18px)}
+#msg{position:fixed;bottom:16px;left:16px;right:16px;text-align:center;pointer-events:none;font-weight:bold}
+[hidden]{display:none!important}
+</style>
 </head>
-
 <body class="dark">
-  
-  <h1>Insane Investing</h1>
-
+<h1>Insane Investing</h1>
+<form id="auth" class="form" hidden>
+  <input id="email" type="email" placeholder="Email" required>
+  <input id="password" type="password" placeholder="Password" minlength="6" required>
+  <input id="username" placeholder="Username (new accounts only)" pattern="[A-Za-z0-9_]{3,20}">
+  <button class="btn" value="login">Log in</button><button class="btn" value="signup">Create account</button>
+</form>
+<main id="game" hidden>
+  <p id="summary"></p>
   <div class="tabs">
-    <button class="tab active" data-tab="invest">Invest</button>
-    <button class="tab" data-tab="watchlist">Watchlist</button>
-    <button class="tab" data-tab="create">Create</button>
-    <button class="tab" data-tab="settings">Settings</button>
+    <button class="tab active" data-tab="invest">Invest</button><button class="tab" data-tab="watchlist">Watchlist</button>
+    <button class="tab" data-tab="create">Create</button><button class="tab" data-tab="settings">Settings</button>
   </div>
-
   <div class="tab-content active" id="invest">
-    <h3>Invest</h3>
-    <p>Invest Content Here</p>
+    <p id="news"></p>
+    <div class="row"><input id="search" placeholder="Search stocks"><select id="sort"><option value="ticker">Name</option><option value="price">Price</option></select></div>
+    <div id="stocks">Loading market…</div>
   </div>
-
-  <div class="tab-content" id="watchlist">
-    <h3>Watchlist</h3>
-    <p>Watch stocks that you have invested in</p>
-  </div>
-
+  <div class="tab-content" id="watchlist"><div id="portfolio"></div></div>
   <div class="tab-content" id="create">
-    <h3>Create</h3>
-    <p>Create your own stock here</p>
+    <form id="company" class="form">
+      <input name="name" placeholder="Company name" required><input name="ticker" placeholder="Ticker (2-6 letters)" required>
+      <input name="description" placeholder="Description" maxlength="200" required>
+      <select name="sector"><option>Tech</option><option>Space</option><option>Energy</option><option>Media</option><option>Food</option></select>
+      <select name="risk"><option value="low">Low volatility</option><option value="medium">Medium volatility</option><option value="high">High volatility</option></select>
+      <input name="price" type="number" min="1" max="1000" step="0.01" placeholder="Starting price" required>
+      <input name="shares" type="number" min="100" max="1000000" placeholder="Available shares" required>
+      <button class="btn">List company</button>
+    </form>
   </div>
-
   <div class="tab-content" id="settings">
-    <h3>Settings</h3>
-
-    <div class="setting">
-      <label for="darkMode">Dark Mode</label>
-      <input type="checkbox" class="toggle" id="darkMode" checked>
-    </div>
-
+    <div class="setting"><label for="darkMode">Dark Mode</label><input type="checkbox" class="toggle" id="darkMode" checked></div>
+    <div class="setting"><label for="sound">Sound effects</label><input type="checkbox" class="toggle" id="sound"></div>
+    <div class="setting"><label for="notify">Event notifications</label><input type="checkbox" class="toggle" id="notify" checked></div>
+    <div class="setting"><label for="speed">Market updates</label><select id="speed"><option value="5">5s</option><option value="15">15s</option><option value="60">60s</option></select></div>
+    <div class="row"><button class="btn" id="daily">Claim daily $500</button><button class="btn" id="rename">Change username</button><button class="btn" id="reset">Reset game</button><button class="btn" id="logout">Log out</button></div>
+    <h3>Leaderboard</h3><ol id="board"></ol>
+    <div class="row"><button class="btn" id="prev">Previous</button><button class="btn" id="next">Next</button></div>
   </div>
-
-  <script>
-    const tabs = document.querySelectorAll(".tab");
-    const contents = document.querySelectorAll(".tab-content");
-    const darkModeToggle = document.getElementById("darkMode");
-
-    // Tab switching
-    tabs.forEach(tab => {
-      tab.addEventListener("click", () => {
-        const target = tab.dataset.tab;
-
-        tabs.forEach(t => t.classList.remove("active"));
-        contents.forEach(c => c.classList.remove("active"));
-
-        tab.classList.add("active");
-        document.getElementById(target).classList.add("active");
-      });
-    });
-
-    // Dark mode toggle
-    darkModeToggle.addEventListener("change", () => {
-      document.body.classList.toggle("dark", darkModeToggle.checked);
-    });
-
-    // Dark mode enabled by default
-    document.body.classList.add("dark");
-  </script>
-
+</main>
+<p id="msg" role="status"></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
